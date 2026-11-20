@@ -307,6 +307,18 @@ class EskaeraRepository extends EntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    public function findIkastaroakByTaldeak($type_ikastaro_id, array $taldeaIds)
+    {
+        $qb = $this->createQueryBuilder('e');
+        $qb->innerJoin('e.type', 't')
+            ->innerJoin('e.user', 'u')
+            ->andWhere('t.id = :type_ikastaro_id')->setParameter('type_ikastaro_id', $type_ikastaro_id)
+            ->andWhere($qb->expr()->in('u.taldea', ':taldeaIds'))->setParameter('taldeaIds', $taldeaIds)
+            ->orderBy('e.id', 'DESC');
+
+        return $qb->getQuery()->getResult();
+    }
+
     public function countOrduEskaerak($userid)
     {
         $qb = $this->createQueryBuilder('e')

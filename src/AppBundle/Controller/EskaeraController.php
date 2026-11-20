@@ -1120,18 +1120,25 @@ class EskaeraController extends Controller {
 
 
         $authChecker = $this->get('security.authorization_checker');
-        // ADMIN eta ARDURADUNA-k guztiak ikusten dituzte, nahiz eta SAILBURUA ere izan.
-        // SAILBURUA soilik denak bere sailekoak bakarrik.
-        // Saila ez duen sailburuak ez du ezer ikusten (ez guztiak).
-        if (!$authChecker->isGranted('ROLE_ADMIN')
-            && !$authChecker->isGranted('ROLE_ARDURADUNA')
-            && $authChecker->isGranted('ROLE_SAILBURUA')
-        ) {
-            $eskaeras = $user->getSaila()
-                ? $em->getRepository(Eskaera::class)->findIkastaroak($this->getParameter('type_ikastaroa'), $user->getSaila()->getId())
-                : [];
+        $repo = $em->getRepository(Eskaera::class);
+        $typeIkastaroa = $this->getParameter('type_ikastaroa');
+
+        // ADMIN eta ARDURADUNA-k guztiak ikusten dituzte, beste rolak izan arren.
+        // ZINEGOTZIA-k esleituta dituen taldeetako langileenak (admin/taldea/zinegotziak).
+        // SAILBURUA soilik denak bere sailekoak.
+        // Taldeak edo saila ez badago, zerrenda hutsa (ez guztiak).
+        if ($authChecker->isGranted('ROLE_ADMIN') || $authChecker->isGranted('ROLE_ARDURADUNA')) {
+            $eskaeras = $repo->findIkastaroak($typeIkastaroa);
+        } elseif ($authChecker->isGranted('ROLE_ZINEGOTZIA')) {
+            $taldeaIds = [];
+            foreach ($user->getZinegotziTaldeak() as $taldea) {
+                $taldeaIds[] = $taldea->getId();
+            }
+            $eskaeras = $taldeaIds ? $repo->findIkastaroakByTaldeak($typeIkastaroa, $taldeaIds) : [];
+        } elseif ($authChecker->isGranted('ROLE_SAILBURUA')) {
+            $eskaeras = $user->getSaila() ? $repo->findIkastaroak($typeIkastaroa, $user->getSaila()->getId()) : [];
         } else {
-            $eskaeras = $em->getRepository(Eskaera::class)->findIkastaroak($this->getParameter('type_ikastaroa'));
+            $eskaeras = $repo->findIkastaroak($typeIkastaroa);
         }
 
 

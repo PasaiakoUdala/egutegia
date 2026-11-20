@@ -1119,9 +1119,14 @@ class EskaeraController extends Controller {
         $user = $this->getUser();
 
 
-        if ($this->get('security.authorization_checker')->isGranted('ROLE_ARDURADUNA')) {
-            $eskaeras = $em->getRepository(Eskaera::class)->findIkastaroak($this->getParameter('type_ikastaroa'));
-        } elseif ($this->get('security.authorization_checker')->isGranted('ROLE_SAILBURUA')) {
+        $authChecker = $this->get('security.authorization_checker');
+        // ADMIN eta ARDURADUNA-k guztiak ikusten dituzte, nahiz eta SAILBURUA ere izan.
+        // SAILBURUA soilik denak bere sailekoak bakarrik.
+        if (!$authChecker->isGranted('ROLE_ADMIN')
+            && !$authChecker->isGranted('ROLE_ARDURADUNA')
+            && $authChecker->isGranted('ROLE_SAILBURUA')
+            && $user->getSaila()
+        ) {
             $eskaeras = $em->getRepository(Eskaera::class)->findIkastaroak($this->getParameter('type_ikastaroa'), $user->getSaila()->getId());
         } else {
             $eskaeras = $em->getRepository(Eskaera::class)->findIkastaroak($this->getParameter('type_ikastaroa'));

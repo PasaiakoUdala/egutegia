@@ -170,7 +170,8 @@ class EskaeraController extends Controller {
         $isMunipa = in_array('ROLE_UDALTZAINA', $user->getRoles());
 
         // 2024-07-02 Salbuespena
-        if (($user->getUsername() === "acuevas") || ($user->getUsername()==="jlaranburu") ){
+        // Udaltzaingoa sailekoak baina kalez kaleko agente ez direnak: ez tratatu munipa gisa
+        if (($user->getUsername() === "acuevas") || ($user->getUsername()==="jlaranburu") || ($user->getUsername()==="iredondo") ){
             $isMunipa = false;
         }
 
